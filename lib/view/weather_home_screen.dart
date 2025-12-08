@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:weather_application/core/constants/colors.dart';
+import 'package:weather_application/models/favorite_city.dart';
+import 'package:weather_application/provider/favorite_provider.dart';
 import 'package:weather_application/provider/weather_provider.dart';
 import 'package:weather_application/service/api_service.dart';
 
@@ -342,12 +344,31 @@ class _WeatherAppHomeScreenState extends State<WeatherAppHomeScreen> {
 
           // FAVORITE BUTTON
           GestureDetector(
-            onTap: () {
-              setState(() {
-                isFavorite = !isFavorite;
-              });
-              // later you can save city to DB / shared prefs here
+            onTap: () async {
+              final fav = Provider.of<FavoriteProvider>(context, listen: false);
+
+              // If already favorite → remove
+              if (fav.isFavorite(city)) {
+                final item = fav.cities.firstWhere(
+                  (c) => c.name.toLowerCase() == city.toLowerCase(),
+                );
+                await fav.removeCity(item.id!);
+              }
+              // If not favorite → add
+              else {
+                await fav.addCity(
+                  FavoriteCity(
+                    name: city,
+                    country: country,
+                    temperature: current["main"]["temp"]?.toDouble() ?? 0,
+                    weatherIcon: current["weather"][0]["icon"] ?? "01d",
+                  ),
+                );
+              }
+
+              setState(() {});
             },
+
             child: Container(
               margin: const EdgeInsets.only(right: 16, left: 8),
               padding: const EdgeInsets.all(8),
@@ -355,12 +376,19 @@ class _WeatherAppHomeScreenState extends State<WeatherAppHomeScreen> {
                 color: AppColors.cardBackground,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-                size: 26,
-                color: isFavorite
-                    ? AppColors.accentColor
-                    : AppColors.textSecondary,
+
+              child: Consumer<FavoriteProvider>(
+                builder: (_, fav, __) {
+                  final isFav = fav.isFavorite(city);
+
+                  return Icon(
+                    isFav ? Icons.star_rounded : Icons.star_border_rounded,
+                    size: 26,
+                    color: isFav
+                        ? AppColors.accentColor
+                        : AppColors.textSecondary,
+                  );
+                },
               ),
             ),
           ),

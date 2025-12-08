@@ -31,7 +31,6 @@ class _ForecastPageState extends State<ForecastPage> {
     setState(() => loading = true);
 
     try {
-      // read current selected city from provider
       final provider = Provider.of<WeatherProvider>(context, listen: false);
       final newCity = provider.city;
 
