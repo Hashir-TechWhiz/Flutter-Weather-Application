@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+
 import 'package:provider/provider.dart';
-import 'package:weather_application/provider/favorite_provider.dart';
+import 'package:weather_application/provider/alert_provider.dart';
 import 'package:weather_application/provider/weather_provider.dart';
-import 'package:weather_application/view/splash_screen.dart';
+import 'package:weather_application/provider/favorite_provider.dart';
+
 import 'package:weather_application/theme/theme.dart';
+import 'package:weather_application/view/splash_screen.dart';
 
 void main() {
   runApp(
@@ -11,6 +14,7 @@ void main() {
       providers: [
         ChangeNotifierProvider(create: (_) => FavoriteProvider()..loadCities()),
         ChangeNotifierProvider(create: (_) => WeatherProvider()),
+        ChangeNotifierProvider(create: (_) => AlertProvider()),
       ],
       child: const MyApp(),
     ),
