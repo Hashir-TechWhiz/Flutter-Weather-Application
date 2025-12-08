@@ -1,0 +1,15 @@
+import 'package:flutter/material.dart';
+
+class FavoritesScreen extends StatelessWidget {
+  const FavoritesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Text(
+        "Favorites Coming Soon...",
+        style: TextStyle(color: Theme.of(context).colorScheme.secondary),
+      ),
+    );
+  }
+}
