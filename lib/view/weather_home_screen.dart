@@ -1,20 +1,18 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:weather_application/core/constants/colors.dart'; // Import AppColors
-import 'package:weather_application/provider/theme_provider.dart';
+import 'package:provider/provider.dart';
+import 'package:weather_application/core/constants/colors.dart';
+import 'package:weather_application/provider/weather_provider.dart';
 import 'package:weather_application/service/api_service.dart';
 
-class WeatherAppHomeScreen extends ConsumerStatefulWidget {
+class WeatherAppHomeScreen extends StatefulWidget {
   const WeatherAppHomeScreen({super.key});
 
   @override
-  ConsumerState<WeatherAppHomeScreen> createState() =>
-      _WeatherAppHomeScreenState();
+  State<WeatherAppHomeScreen> createState() => _WeatherAppHomeScreenState();
 }
 
-class _WeatherAppHomeScreenState extends ConsumerState<WeatherAppHomeScreen> {
+class _WeatherAppHomeScreenState extends State<WeatherAppHomeScreen> {
   final WeatherApiService api = WeatherApiService();
 
   String city = "Kandy";
@@ -24,6 +22,7 @@ class _WeatherAppHomeScreenState extends ConsumerState<WeatherAppHomeScreen> {
   List<dynamic> forecast = [];
 
   bool loading = false;
+  bool isFavorite = false;
 
   @override
   void initState() {
@@ -48,6 +47,18 @@ class _WeatherAppHomeScreenState extends ConsumerState<WeatherAppHomeScreen> {
       final fc = await api.getForecast(query);
 
       if (!mounted) return;
+
+      Provider.of<WeatherProvider>(
+        context,
+        listen: false,
+      ).updateWeather(city, fc);
+
+      setState(() {
+        city = query;
+        current = cw;
+        forecast = fc;
+        loading = false;
+      });
 
       setState(() {
         city = query;
@@ -318,11 +329,41 @@ class _WeatherAppHomeScreenState extends ConsumerState<WeatherAppHomeScreen> {
       backgroundColor: AppColors.backgroundColor,
       appBar: AppBar(
         backgroundColor: AppColors.backgroundColor,
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
         actions: [
-          const SizedBox(width: 20),
-          _searchBar(context),
-          const Spacer(),
-          const SizedBox(width: 20),
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.only(left: 20, right: 8),
+              child: _searchBar(context),
+            ),
+          ),
+
+          // FAVORITE BUTTON
+          GestureDetector(
+            onTap: () {
+              setState(() {
+                isFavorite = !isFavorite;
+              });
+              // later you can save city to DB / shared prefs here
+            },
+            child: Container(
+              margin: const EdgeInsets.only(right: 16, left: 8),
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.cardBackground,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
+                size: 26,
+                color: isFavorite
+                    ? AppColors.accentColor
+                    : AppColors.textSecondary,
+              ),
+            ),
+          ),
         ],
       ),
       body: loading

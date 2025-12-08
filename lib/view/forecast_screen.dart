@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:weather_application/service/api_service.dart';
+import 'package:weather_application/core/constants/colors.dart';
+import 'package:provider/provider.dart';
+import 'package:weather_application/provider/weather_provider.dart';
 
 class ForecastPage extends StatefulWidget {
-  const ForecastPage({super.key});
+  final VoidCallback onBack;
+
+  const ForecastPage({super.key, required this.onBack});
 
   @override
   State<ForecastPage> createState() => _ForecastPageState();
@@ -12,7 +17,7 @@ class ForecastPage extends StatefulWidget {
 class _ForecastPageState extends State<ForecastPage> {
   final api = WeatherApiService();
 
-  String city = "Kandy";
+  String city = "";
   List<dynamic> rawForecast = [];
   bool loading = false;
 
@@ -26,8 +31,15 @@ class _ForecastPageState extends State<ForecastPage> {
     setState(() => loading = true);
 
     try {
-      final data = await api.getForecast(city);
+      // read current selected city from provider
+      final provider = Provider.of<WeatherProvider>(context, listen: false);
+      final newCity = provider.city;
+
+      // load forecast for selected city
+      final data = await api.getForecast(newCity);
+
       setState(() {
+        city = newCity;
         rawForecast = data;
         loading = false;
       });
@@ -36,9 +48,6 @@ class _ForecastPageState extends State<ForecastPage> {
     }
   }
 
-  // -------------------------------------------------------------
-  // Convert 3-hour data → Daily min/max + representative icon
-  // -------------------------------------------------------------
   List<Map<String, dynamic>> buildDailySummary() {
     Map<String, List<dynamic>> grouped = {};
 
@@ -59,7 +68,6 @@ class _ForecastPageState extends State<ForecastPage> {
       final min = temps.first.toDouble();
       final max = temps.last.toDouble();
 
-      // pick midday or first icon
       final middayEntry = entries.firstWhere((e) {
         final hour = DateTime.fromMillisecondsSinceEpoch(e["dt"] * 1000).hour;
         return hour == 12;
@@ -81,25 +89,13 @@ class _ForecastPageState extends State<ForecastPage> {
     return result.take(5).toList();
   }
 
-  // -------------------------------------------------------------
   // UI
-  // -------------------------------------------------------------
   @override
   Widget build(BuildContext context) {
     final daily = buildDailySummary();
 
-    // Modern dark mode colors
-    const Color backgroundColor = Color(0xFF0A0E17);
-    const Color cardBackground = Color(0xFF1A1F2E);
-    const Color accentColor = Color(0xFF6C8DFA);
-    const Color textPrimary = Color(0xFFE2E7F6);
-    const Color textSecondary = Color(0xFF8A94B3);
-    const Color dividerColor = Color(0xFF2A3145);
-    const Color todayHighlight = Color(0xFF2A3A6E);
-    const Color iconBackground = Color(0xFF23293B);
-
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: AppColors.backgroundColor,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -111,17 +107,20 @@ class _ForecastPageState extends State<ForecastPage> {
                 children: [
                   Container(
                     decoration: BoxDecoration(
-                      color: cardBackground,
+                      color: AppColors.cardBackground,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: dividerColor, width: 1),
+                      border: Border.all(
+                        color: AppColors.dividerColor,
+                        width: 1,
+                      ),
                     ),
                     child: IconButton(
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back_rounded,
-                        color: textPrimary,
+                        color: AppColors.textPrimary,
                         size: 22,
                       ),
-                      onPressed: () => Navigator.of(context).pop(),
+                      onPressed: widget.onBack,
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -133,7 +132,7 @@ class _ForecastPageState extends State<ForecastPage> {
                           "5-DAY FORECAST",
                           style: TextStyle(
                             fontSize: 13,
-                            color: textSecondary,
+                            color: AppColors.textSecondary,
                             fontWeight: FontWeight.w600,
                             letterSpacing: 1.5,
                           ),
@@ -141,17 +140,17 @@ class _ForecastPageState extends State<ForecastPage> {
                         const SizedBox(height: 4),
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.location_on_outlined,
-                              color: accentColor,
+                              color: AppColors.accentColor,
                               size: 20,
                             ),
                             const SizedBox(width: 8),
                             Text(
                               city,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 22,
-                                color: textPrimary,
+                                color: AppColors.textPrimary,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -177,9 +176,12 @@ class _ForecastPageState extends State<ForecastPage> {
                             width: 60,
                             height: 60,
                             decoration: BoxDecoration(
-                              color: cardBackground,
+                              color: AppColors.cardBackground,
                               shape: BoxShape.circle,
-                              border: Border.all(color: dividerColor, width: 1),
+                              border: Border.all(
+                                color: AppColors.dividerColor,
+                                width: 1,
+                              ), // Updated
                             ),
                             child: Center(
                               child: SizedBox(
@@ -188,17 +190,17 @@ class _ForecastPageState extends State<ForecastPage> {
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
                                   valueColor: AlwaysStoppedAnimation(
-                                    accentColor,
+                                    AppColors.accentColor,
                                   ),
                                 ),
                               ),
                             ),
                           ),
                           const SizedBox(height: 20),
-                          const Text(
+                          Text(
                             "Loading forecast...",
                             style: TextStyle(
-                              color: textSecondary,
+                              color: AppColors.textSecondary,
                               fontSize: 15,
                               fontWeight: FontWeight.w500,
                             ),
@@ -215,30 +217,33 @@ class _ForecastPageState extends State<ForecastPage> {
                             width: 80,
                             height: 80,
                             decoration: BoxDecoration(
-                              color: cardBackground,
+                              color: AppColors.cardBackground,
                               shape: BoxShape.circle,
-                              border: Border.all(color: dividerColor, width: 1),
+                              border: Border.all(
+                                color: AppColors.dividerColor,
+                                width: 1,
+                              ),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.cloud_off_outlined,
                               size: 40,
-                              color: textSecondary,
+                              color: AppColors.textSecondary,
                             ),
                           ),
                           const SizedBox(height: 20),
-                          const Text(
+                          Text(
                             "No forecast data",
                             style: TextStyle(
-                              color: textPrimary,
+                              color: AppColors.textPrimary,
                               fontSize: 17,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                           const SizedBox(height: 8),
-                          const Text(
+                          Text(
                             "Check your connection and try again",
                             style: TextStyle(
-                              color: textSecondary,
+                              color: AppColors.textSecondary,
                               fontSize: 14,
                             ),
                           ),
@@ -246,15 +251,15 @@ class _ForecastPageState extends State<ForecastPage> {
                           ElevatedButton(
                             onPressed: _loadForecast,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: cardBackground,
-                              foregroundColor: accentColor,
+                              backgroundColor: AppColors.cardBackground,
+                              foregroundColor: AppColors.accentColor,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 24,
                                 vertical: 12,
                               ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
-                                side: BorderSide(color: accentColor),
+                                side: BorderSide(color: AppColors.accentColor),
                               ),
                             ),
                             child: const Text(
@@ -272,7 +277,7 @@ class _ForecastPageState extends State<ForecastPage> {
                       padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
                       itemCount: daily.length,
                       separatorBuilder: (_, i) => Divider(
-                        color: dividerColor.withOpacity(0.5),
+                        color: AppColors.dividerColor.withValues(alpha: 0.5),
                         height: 1,
                         indent: 20,
                         endIndent: 20,
@@ -291,12 +296,14 @@ class _ForecastPageState extends State<ForecastPage> {
                           margin: const EdgeInsets.symmetric(vertical: 12),
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: cardBackground,
+                            color: AppColors.cardBackground,
                             borderRadius: BorderRadius.circular(18),
                             border: Border.all(
                               color: isToday
-                                  ? accentColor.withOpacity(0.3)
-                                  : dividerColor,
+                                  ? AppColors.accentColor.withValues(
+                                      alpha: 0.3,
+                                    ) // Updated
+                                  : AppColors.dividerColor,
                               width: isToday ? 1.5 : 1,
                             ),
                             gradient: isToday
@@ -304,14 +311,16 @@ class _ForecastPageState extends State<ForecastPage> {
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
                                     colors: [
-                                      cardBackground,
-                                      todayHighlight.withOpacity(0.2),
+                                      AppColors.cardBackground,
+                                      AppColors.accentColor.withValues(
+                                        alpha: 0.2,
+                                      ),
                                     ],
                                   )
                                 : null,
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.3),
+                                color: Colors.black.withValues(alpha: 0.3),
                                 blurRadius: 20,
                                 offset: const Offset(0, 8),
                               ),
@@ -332,8 +341,8 @@ class _ForecastPageState extends State<ForecastPage> {
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: isToday
-                                            ? accentColor
-                                            : textSecondary,
+                                            ? AppColors.accentColor
+                                            : AppColors.textSecondary,
                                         fontWeight: FontWeight.w700,
                                         letterSpacing: 1,
                                       ),
@@ -341,9 +350,9 @@ class _ForecastPageState extends State<ForecastPage> {
                                     const SizedBox(height: 4),
                                     Text(
                                       date.split(',')[1].trim(),
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 16,
-                                        color: textPrimary,
+                                        color: AppColors.textPrimary,
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
@@ -358,7 +367,7 @@ class _ForecastPageState extends State<ForecastPage> {
                                 width: 50,
                                 height: 50,
                                 decoration: BoxDecoration(
-                                  color: iconBackground,
+                                  color: AppColors.iconBackground,
                                   shape: BoxShape.circle,
                                 ),
                                 child: Center(
@@ -381,9 +390,9 @@ class _ForecastPageState extends State<ForecastPage> {
                                     item["condition"][0],
                                     item["condition"][0].toUpperCase(),
                                   ),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 14,
-                                    color: textPrimary,
+                                    color: AppColors.textPrimary,
                                     fontWeight: FontWeight.w500,
                                   ),
                                   maxLines: 2,
@@ -404,14 +413,14 @@ class _ForecastPageState extends State<ForecastPage> {
                                       Icon(
                                         Icons.arrow_upward_rounded,
                                         size: 16,
-                                        color: accentColor,
+                                        color: AppColors.accentColor,
                                       ),
                                       const SizedBox(width: 4),
                                       Text(
                                         "${item["max"].toStringAsFixed(0)}°",
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 20,
-                                          color: textPrimary,
+                                          color: AppColors.textPrimary,
                                           fontWeight: FontWeight.w800,
                                         ),
                                       ),
@@ -424,14 +433,15 @@ class _ForecastPageState extends State<ForecastPage> {
                                       Icon(
                                         Icons.arrow_downward_rounded,
                                         size: 14,
-                                        color: textSecondary,
+                                        color: AppColors.textSecondary,
                                       ),
                                       const SizedBox(width: 4),
                                       Text(
                                         "${item["min"].toStringAsFixed(0)}°",
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 16,
-                                          color: textSecondary,
+                                          color: AppColors
+                                              .textSecondary, // Updated
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),

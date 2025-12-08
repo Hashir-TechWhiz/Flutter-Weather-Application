@@ -36,48 +36,129 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).primaryColor,
+      backgroundColor: AppColors.backgroundColor,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 40),
+          padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
           child: Column(
             children: [
-              Center(
-                child: Text(
-                  "Discover The\nWeather In Your City",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5,
-                    height: 1.2,
-                    color: Theme.of(context).colorScheme.secondary,
+              const SizedBox(height: 40),
+              // App Logo/Brand
+              Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: AppColors.accentColor,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.accentColor.withValues(alpha: 0.3),
+                      blurRadius: 20,
+                      spreadRadius: 2,
+                    ),
+                  ],
+                ),
+                child: Center(
+                  child: Icon(
+                    Icons.wb_sunny_rounded,
+                    size: 40,
+                    color: Colors.white,
                   ),
                 ),
               ),
+              const SizedBox(height: 30),
+
+              // Main Title
+              Text(
+                "Discover The\nWeather In Your City",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
+                  height: 1.2,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // Subtitle
+              Text(
+                "Accurate forecasts and real-time updates",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textSecondary.withValues(alpha: 0.8),
+                ),
+              ),
+
               const Spacer(),
 
-              Image.asset("assets/images/cloudy_image.png", height: 350),
-
-              const Spacer(),
-              Center(
-                child: Text(
-                  "Get to know your weather maps and\nradar precipitation forecasts",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w400,
-                    color: Theme.of(context).colorScheme.secondary,
+              // Weather Illustration
+              Container(
+                height: 300,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(24),
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      AppColors.cardBackground,
+                      AppColors.cardBackground.withValues(alpha: 0.8),
+                    ],
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.15),
+                      blurRadius: 20,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: Center(
+                  child: Image.asset(
+                    "assets/images/cloudy_image.png",
+                    height: 200,
                   ),
                 ),
               ),
+
+              const Spacer(),
+
+              // Description Text
               Padding(
-                padding: const EdgeInsets.only(top: 30),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Text(
+                  "Get precise weather forecasts and real-time radar precipitation updates",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.textSecondary.withValues(alpha: 0.7),
+                    height: 1.5,
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 40),
+
+              // Get Started Button
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 40),
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    // backgroundColor: buttonColor,
+                    backgroundColor: AppColors.accentColor,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shadowColor: AppColors.accentColor.withValues(alpha: 0.3),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 40,
+                      vertical: 18,
                     ),
                   ),
                   onPressed: () {
@@ -89,20 +170,26 @@ class _SplashScreenState extends State<SplashScreen> {
                       ),
                     );
                   },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 50,
-                      vertical: 15,
-                    ),
-                    child: Text(
-                      "Get started",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                        color: Theme.of(context).colorScheme.secondary,
-                      ),
+                  child: const Text(
+                    "Get Started",
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 17,
+                      letterSpacing: 0.3,
                     ),
                   ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // Auto Continue Text
+              Text(
+                "Continuing in 3 seconds...",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textSecondary.withValues(alpha: 0.5),
                 ),
               ),
             ],
