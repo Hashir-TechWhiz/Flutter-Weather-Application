@@ -20,6 +20,8 @@ class WeatherViewModel extends ChangeNotifier {
   // Getters
   String get city => _city;
   String get country => _country;
+  String? _error;
+  String? get error => _error;
 
   bool get isLoading => _loading;
 
@@ -32,18 +34,21 @@ class WeatherViewModel extends ChangeNotifier {
   // Fetch Weather
   Future<void> fetchWeather(String query) async {
     _loading = true;
+    _error = null;
     notifyListeners();
 
     try {
       final geo = await _api.searchCity(query);
+
       if (geo.isEmpty) {
+        _error = "City not found";
         _loading = false;
         notifyListeners();
         return;
       }
 
       _city = geo[0]["name"];
-      _country = "Sri Lanka";
+      _country = geo[0]["country"] ?? "";
 
       final cw = await _api.getCurrentWeather(query);
       final fc = await _api.getForecast(query);
@@ -51,6 +56,9 @@ class WeatherViewModel extends ChangeNotifier {
       _current = cw;
       _forecast = fc;
     } catch (_) {
+      _current = {};
+      _forecast = [];
+      _error = "Failed to fetch weather";
     } finally {
       _loading = false;
       notifyListeners();

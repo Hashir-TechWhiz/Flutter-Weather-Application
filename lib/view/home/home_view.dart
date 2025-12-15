@@ -39,6 +39,24 @@ class _HomeViewState extends State<HomeView> {
   Widget build(BuildContext context) {
     final weather = context.watch<WeatherViewModel>();
 
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      final error = weather.error;
+      if (error != null) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(error),
+              backgroundColor: Colors.deepPurple,
+              behavior: SnackBarBehavior.floating,
+              duration: const Duration(seconds: 3),
+            ),
+          );
+      }
+    });
+
     final current = weather.current;
 
     final temp = current["main"]?["temp"]?.toDouble();
